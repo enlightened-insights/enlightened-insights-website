@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { track } from "@/lib/analytics";
 
 // AI assistants don't always pass a referrer or UTM tag, but when they do we
 // want it in analytics. Pushes one `ai_referral` dataLayer event per session;
@@ -13,7 +14,7 @@ const AI_SOURCES: [RegExp, string][] = [
   [/(^|\.)claude\.ai$/, "claude"],
 ];
 
-function detectAiSource(): string | null {
+function detectAiSource(): { source: string; method: "referrer" | "utm" } | null {
   const utm = new URLSearchParams(window.location.search).get("utm_source")?.toLowerCase() ?? "";
   let host = "";
   try {
@@ -22,24 +23,25 @@ function detectAiSource(): string | null {
     host = "";
   }
   for (const [pattern, name] of AI_SOURCES) {
-    if (pattern.test(host) || utm.includes(name)) return name;
+    if (pattern.test(host)) return { source: name, method: "referrer" };
+    if (utm.includes(name)) return { source: name, method: "utm" };
   }
   return null;
 }
 
 export default function AiReferralTracker() {
   useEffect(() => {
-    const source = detectAiSource();
-    if (!source) return;
+    const detected = detectAiSource();
+    if (!detected) return;
     try {
       if (sessionStorage.getItem("ai_referral_sent")) return;
-      sessionStorage.setItem("ai_referral_sent", source);
+      sessionStorage.setItem("ai_referral_sent", detected.source);
     } catch {
       // Storage blocked: still record the visit once for this page load.
     }
-    window.dataLayer?.push({
-      event: "ai_referral",
-      ai_source: source,
+    track("ai_referral", {
+      ai_source: detected.source,
+      detection_method: detected.method,
       landing_page: window.location.pathname,
     });
   }, []);

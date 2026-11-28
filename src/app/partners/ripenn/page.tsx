@@ -35,7 +35,7 @@ export default function RipennPartnerPage() {
           about: { "@type": "Organization", name: "Ripenn", url: RIPENN_URL },
         }}
       />
-      <article className="max-w-3xl mx-auto">
+      <article className="max-w-3xl mx-auto" data-track-links="partner_page_body">
         <Link
           href="/partners"
           className="inline-block text-sm font-semibold text-primary hover:text-on-surface transition-colors mb-8"
@@ -63,7 +63,14 @@ export default function RipennPartnerPage() {
           </p>
           <p>
             Our preferred AEO measurement and optimization partner is{" "}
-            <a href={RIPENN_URL} target="_blank" rel="sponsored noopener">
+            <a
+              href={RIPENN_URL}
+              target="_blank"
+              rel="sponsored noopener"
+              data-track="partner_click"
+              data-track-partner-name="ripenn"
+              data-track-link-placement="body_text"
+            >
               Ripenn.ai
             </a>
             . Ripenn is essential to our AEO workflows because it helps us understand how our clients stack up
@@ -177,12 +184,17 @@ export default function RipennPartnerPage() {
             target="_blank"
             // Free product use in exchange for promotion is compensation, so the link is marked sponsored.
             rel="sponsored noopener"
+            data-track="partner_click"
+            data-track-partner-name="ripenn"
+            data-track-link-placement="page_button"
             className="bg-primary-container text-on-primary-container px-7 py-3.5 rounded-lg font-bold hover:bg-primary hover:text-on-primary transition-all"
           >
             Visit ripenn.ai
           </a>
           <Link
             href="/?service=ai-search#contact"
+            data-track="cta_click"
+            data-track-cta-placement="partner_page"
             className="bg-surface-variant/20 border border-primary/20 text-primary px-7 py-3.5 rounded-lg font-bold hover:bg-surface-bright transition-all"
           >
             Book an AI search visibility consultation

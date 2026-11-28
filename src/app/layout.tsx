@@ -6,6 +6,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import JsonLd from "@/components/seo/JsonLd";
 import AiReferralTracker from "@/components/seo/AiReferralTracker";
+import AnalyticsListener from "@/components/analytics/AnalyticsListener";
 import { ORGANIZATION_ID, SITE_DESCRIPTION, SITE_NAME, SITE_URL, organizationJsonLd } from "@/lib/site";
 
 const manrope = Manrope({
@@ -64,6 +65,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col antialiased bg-surface text-on-surface">
         <JsonLd data={siteJsonLd} />
         <AiReferralTracker />
+        <AnalyticsListener />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

@@ -31,6 +31,8 @@ export default function PartnersPage() {
             <Link
               key={p.href}
               href={p.href}
+              data-track="internal_link_click"
+              data-track-link-placement="partners_index_card"
               className="block p-8 rounded-lg bg-surface-container hover:bg-surface-bright transition-colors border-l-2 border-primary"
             >
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary mb-2">{p.role}</p>
