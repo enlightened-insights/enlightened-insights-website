@@ -5,6 +5,7 @@ updated: "2026-11-29"
 excerpt: "Fable vs Opus: independent per-task tests show Claude Opus 5.5 matches Fable 5.2 on most work for about half the cost. Here is when Fable is worth it."
 author: "Enlightened Insights Team"
 tags: ["ai-tools", "claude", "llm-costs", "roi"]
+coverImage: "/blog/fable-vs-opus.jpg"
 faq:
   - q: "Is Claude Fable 5.2 included on the Free plan?"
     a: "No. The Free plan has no access to Claude Fable 5.2. Fable is available on Pro, Max, Ultra, and Team plans, but only Max, Ultra, and Team Premium include it within plan limits (Anthropic, November 2026)."
@@ -33,8 +34,7 @@ faq:
 <li><strong>Do not max out Fable:</strong> at Max effort Artificial Analysis lists Fable at $26.54 per task, against $10.04 for Opus at Max.</li>
 <li><strong>On a Pro plan,</strong> Opus is included and Fable is paid from usage credits at twice Opus's per-token price ($8/$40 versus $4/$20 per million input/output tokens, USD), so Opus is the default and Fable is the exception.</li>
 </ul>
-<p><img src="https://images.pexels.com/photos/67112/pexels-photo-67112.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940" alt="A neat workspace featuring a laptop displaying Google search, a smartphone, and a notebook on a wooden desk." loading="lazy"></p>
-<p><em>Photo by Caio on <a href="https://www.pexels.com/photo/macbook-air-on-grey-wooden-table-67112/" target="_blank" rel="noopener">Pexels</a>.</em></p>
+<p><img src="/blog/fable-vs-opus.jpg" alt="Fable vs Opus: two stylized AI figures face off, Fable in cool blue on the left and Opus in warm amber on the right" width="1200" height="675" loading="lazy"></p>
 <p><strong>In this article:</strong></p>
 <ul>
 <li><a href="#what-is-the-difference-between-claude-fable-and-claude-opus">What is the difference between Claude Fable and Claude Opus?</a></li>
