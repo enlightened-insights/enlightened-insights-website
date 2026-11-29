@@ -53,12 +53,16 @@ export default function Contact() {
     setStatus("loading");
     setErrorMessage("");
 
+    // For analytics: the HTTP status if the server answered, so a failed send
+    // (500), a rejected form (422) and no connection at all can be told apart.
+    let httpStatus: number | undefined;
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
+      httpStatus = res.status;
 
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -78,7 +82,10 @@ export default function Contact() {
       started.current = false;
       attempts.current = 0;
     } catch (err) {
-      track("lead_form_error", { error_type: "server", service: data.service ?? "none" });
+      track("lead_form_error", {
+        error_type: httpStatus ? `server_${httpStatus}` : "network",
+        service: data.service ?? "none",
+      });
       setStatus("error");
       setErrorMessage(
         err instanceof Error ? err.message : "Failed to send message. Please try again."

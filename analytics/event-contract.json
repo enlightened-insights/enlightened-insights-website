@@ -1,6 +1,6 @@
 {
-  "contract_version": "1.0.0",
-  "updated": "2026-11-28",
+  "contract_version": "1.1.0",
+  "updated": "2026-11-29",
   "site": "enlightenedinsights.org",
   "business_goals": [
     "Generate leads (primary)",
@@ -46,7 +46,7 @@
     "has_company": { "description": "Whether the optional company field was filled in (not its contents)", "values": "true, false" },
     "service_prefilled": { "description": "Whether the link that brought the visitor pre-selected the service", "values": "true, false" },
     "submit_attempts": { "description": "How many times Send was pressed on this page view", "values": "integer" },
-    "error_type": { "description": "Why a submission failed", "values": "validation, server" },
+    "error_type": { "description": "Why a submission failed. server_<status> is the HTTP status the contact endpoint returned (500: the emails could not be sent; 422: the server rejected the form). network: no answer from the server", "values": "validation, server_500, server_422, server_<other status>, network" },
     "error_fields": { "description": "Fields that failed validation, alphabetical, comma separated", "values": "e.g. challenge,email" }
   },
   "events": [
@@ -119,7 +119,7 @@
       "fires_when": "An attempt fails: a field is invalid, or the server could not send the emails.",
       "params": ["error_type", "error_fields", "service"],
       "question": "What stops people who try to submit?",
-      "code": "src/components/sections/Contact.tsx", "validation": "validation errors: local browser test. Server errors: not tested" },
+      "code": "src/components/sections/Contact.tsx", "validation": "local browser test: validation; server_500 from the real local route with no email credentials; network with fetch made to fail" },
     { "datalayer_event": "contact_form_submit", "ga4_event": "generate_lead", "source": "datalayer", "funnel_stage": "lead",
       "fires_when": "The server accepted the submission and sent both emails. This is the conversion.",
       "params": ["service", "has_company", "service_prefilled", "submit_attempts", "cta_placement"],

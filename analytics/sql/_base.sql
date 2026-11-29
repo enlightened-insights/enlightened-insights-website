@@ -1,4 +1,4 @@
--- Semantic layer v1.0.0 (matches event-contract.json 1.0.0).
+-- Semantic layer v1.1.0 (matches event-contract.json 1.1.0).
 -- Shared by every metric query: the runner pastes this in place of {{base}}.
 -- Reads daily export tables only (events_YYYYMMDD); intraday tables are excluded
 -- because their suffix does not sort inside the date range.
@@ -11,6 +11,8 @@ WITH events AS (
     user_pseudo_id,
     (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'ga_session_id') AS ga_session_id,
     (SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'session_engaged') AS session_engaged,
+    -- Foreground time GA4 attaches to engagement events; summed per page it is GA4's engagement time.
+    (SELECT value.int_value FROM UNNEST(event_params) WHERE key = 'engagement_time_msec') AS engagement_time_msec,
     REGEXP_EXTRACT((SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'page_location'), r'^https?://([^/?#]+)') AS hostname,
     -- Path without query string or fragment; trailing slash removed so /blog/ and /blog are one page.
     COALESCE(NULLIF(RTRIM(REGEXP_EXTRACT((SELECT value.string_value FROM UNNEST(event_params) WHERE key = 'page_location'), r'^https?://[^/?#]+([^?#]*)'), '/'), ''), '/') AS page_path,
