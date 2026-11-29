@@ -46,6 +46,8 @@ export default function Hero() {
             </a>
             <a
               href="#contact"
+              data-track="cta_click"
+              data-track-cta-placement="hero"
               className="bg-surface-variant/20 backdrop-blur-md border border-primary/20 text-primary px-8 py-4 rounded-lg font-bold text-lg hover:bg-surface-bright transition-all"
             >
               Contact Us

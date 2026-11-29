@@ -13,11 +13,11 @@ export default function Footer() {
           © {new Date().getFullYear()} Enlightened Insights. All rights reserved.
         </p>
         <div className="flex gap-6 text-sm">
-          <Link href="/#services" className="text-on-surface-muted hover:text-primary transition-colors">Services</Link>
-          <Link href="/#testimonials" className="text-on-surface-muted hover:text-primary transition-colors">Testimonials</Link>
-          <Link href="/blog" className="text-on-surface-muted hover:text-primary transition-colors">Blog</Link>
-          <Link href="/partners" className="text-on-surface-muted hover:text-primary transition-colors">Partners</Link>
-          <Link href="/#contact" className="text-on-surface-muted hover:text-primary transition-colors">Contact</Link>
+          <Link href="/#services" data-track="nav_click" data-track-nav-location="footer" className="text-on-surface-muted hover:text-primary transition-colors">Services</Link>
+          <Link href="/#testimonials" data-track="nav_click" data-track-nav-location="footer" className="text-on-surface-muted hover:text-primary transition-colors">Testimonials</Link>
+          <Link href="/blog" data-track="nav_click" data-track-nav-location="footer" className="text-on-surface-muted hover:text-primary transition-colors">Blog</Link>
+          <Link href="/partners" data-track="nav_click" data-track-nav-location="footer" className="text-on-surface-muted hover:text-primary transition-colors">Partners</Link>
+          <Link href="/#contact" data-track="cta_click" data-track-cta-placement="footer_link" className="text-on-surface-muted hover:text-primary transition-colors">Contact</Link>
         </div>
       </div>
     </footer>

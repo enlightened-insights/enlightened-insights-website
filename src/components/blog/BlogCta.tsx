@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { track } from "@/lib/analytics";
 
 // Fallback for posts without their own ctaHeading; deliberately not tied to one service.
 const DEFAULT_HEADING = "Want help putting this into practice?";
@@ -51,8 +52,14 @@ export default function BlogCta({
 
   const visible = triggered && !dismissedEarlier && !dismissedNow;
 
+  // One impression per page view, the first time the bar is actually shown.
+  useEffect(() => {
+    if (visible) track("cta_impression", { cta_placement: "blog_sticky" });
+  }, [visible]);
+
   const dismiss = () => {
     setDismissedNow(true);
+    track("cta_dismiss", { cta_placement: "blog_sticky" });
     try {
       sessionStorage.setItem("cta_dismissed", "1");
     } catch {
@@ -72,9 +79,8 @@ export default function BlogCta({
         <Link
           href={service ? `/?service=${encodeURIComponent(service)}#contact` : "/#contact"}
           tabIndex={visible ? 0 : -1}
-          onClick={() =>
-            window.dataLayer?.push({ event: "cta_click", cta_placement: "sticky", page: window.location.pathname })
-          }
+          data-track="cta_click"
+          data-track-cta-placement="blog_sticky"
           className="shrink-0 bg-primary-container text-on-primary-container px-4 py-2 rounded-md text-sm font-bold hover:bg-primary hover:text-on-primary transition-all"
         >
           <span className="hidden sm:inline">Book your consultation call</span>

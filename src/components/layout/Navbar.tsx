@@ -10,6 +10,14 @@ const navLinks = [
   { label: "Contact", href: "/#contact" },
 ];
 
+// Analytics attributes (see AnalyticsListener). Links to the contact form count
+// as consultation CTAs; everything else in the menu is navigation.
+function trackAttrs(href: string, location: "header" | "mobile_menu") {
+  return href === "/#contact"
+    ? { "data-track": "cta_click", "data-track-cta-placement": `${location}_link` }
+    : { "data-track": "nav_click", "data-track-nav-location": location };
+}
+
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -30,6 +38,9 @@ export default function Navbar() {
         {/* Logo */}
         <Link
           href="/"
+          data-track="nav_click"
+          data-track-nav-location="header"
+          data-track-nav-item="logo"
           className="flex items-center gap-3 text-on-surface"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -43,6 +54,7 @@ export default function Navbar() {
             <a
               key={link.href}
               href={link.href}
+              {...trackAttrs(link.href, "header")}
               className="text-sm font-medium text-on-surface/70 hover:text-primary transition-colors duration-300"
             >
               {link.label}
@@ -50,6 +62,8 @@ export default function Navbar() {
           ))}
           <a
             href="/#contact"
+            data-track="cta_click"
+            data-track-cta-placement="header_button"
             className="text-sm font-bold px-5 py-2 rounded-lg bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary transition-all active:scale-95 duration-200"
           >
             Get in Touch
@@ -81,6 +95,7 @@ export default function Navbar() {
             <a
               key={link.href}
               href={link.href}
+              {...trackAttrs(link.href, "mobile_menu")}
               onClick={() => setMenuOpen(false)}
               className="text-sm font-medium text-on-surface/70 hover:text-primary transition-colors"
             >
@@ -89,6 +104,8 @@ export default function Navbar() {
           ))}
           <a
             href="/#contact"
+            data-track="cta_click"
+            data-track-cta-placement="mobile_menu_button"
             onClick={() => setMenuOpen(false)}
             className="text-sm font-bold px-4 py-2.5 rounded-lg bg-primary-container text-on-primary-container text-center hover:bg-primary hover:text-on-primary transition-all"
           >

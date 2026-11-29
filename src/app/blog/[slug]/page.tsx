@@ -116,6 +116,8 @@ export default async function BlogPostPage({
       <article className="max-w-3xl mx-auto">
         <Link
           href="/blog"
+          data-track="internal_link_click"
+          data-track-link-placement="article_back_link"
           className="inline-block text-sm font-semibold text-primary hover:text-on-surface transition-colors mb-8"
         >
           ← All posts
@@ -146,6 +148,8 @@ export default async function BlogPostPage({
 
         <div
           className="blog-prose"
+          data-track-article={post.slug}
+          data-track-links="article_body"
           dangerouslySetInnerHTML={{ __html: post.contentHtml }}
         />
         <BlogCta heading={post.ctaHeading} service={post.ctaService} />

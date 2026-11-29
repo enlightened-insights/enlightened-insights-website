@@ -1,12 +1,13 @@
 "use client";
 
 
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useRef, useState } from "react";
+import { useForm, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "@/lib/cn";
 import FormField from "@/components/ui/FormField";
 import Button from "@/components/ui/Button";
+import { lastCta, track } from "@/lib/analytics";
 import {
   contactSchema,
   type ContactFormData,
@@ -33,23 +34,35 @@ export default function Contact() {
 
   const selectedService = watch("service");
 
+  // Analytics state for this page view. None of it is shown, so refs, not state.
+  const started = useRef(false);
+  const attempts = useRef(0);
+  const prefilled = useRef(false);
+
   // Links like /?service=ai-search#contact arrive with that service pre-selected.
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("service");
     const match = SERVICE_OPTIONS.find((opt) => opt.value === requested);
-    if (match) setValue("service", match.value);
+    if (match) {
+      setValue("service", match.value);
+      prefilled.current = true;
+    }
   }, [setValue]);
 
   const onSubmit = async (data: ContactFormData) => {
     setStatus("loading");
     setErrorMessage("");
 
+    // For analytics: the HTTP status if the server answered, so a failed send
+    // (500), a rejected form (422) and no connection at all can be told apart.
+    let httpStatus: number | undefined;
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
+      httpStatus = res.status;
 
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -58,13 +71,43 @@ export default function Contact() {
 
       setStatus("success");
       reset();
-      window.dataLayer?.push({ event: "contact_form_submit" });
+      // The lead: the server has sent both emails. GTM reports this as generate_lead.
+      track("contact_form_submit", {
+        service: data.service ?? "none",
+        has_company: data.company?.trim() ? "true" : "false",
+        service_prefilled: prefilled.current ? "true" : "false",
+        submit_attempts: attempts.current,
+        cta_placement: lastCta() ?? "none",
+      });
+      started.current = false;
+      attempts.current = 0;
     } catch (err) {
+      track("lead_form_error", {
+        error_type: httpStatus ? `server_${httpStatus}` : "network",
+        service: data.service ?? "none",
+      });
       setStatus("error");
       setErrorMessage(
         err instanceof Error ? err.message : "Failed to send message. Please try again."
       );
     }
+  };
+
+  const onInvalid = (invalid: FieldErrors<ContactFormData>) => {
+    track("lead_form_error", {
+      error_type: "validation",
+      error_fields: Object.keys(invalid).sort().join(","),
+      service: selectedService ?? "none",
+    });
+  };
+
+  // First interaction with any field, once per page view (and again after a lead).
+  // Typing counts too, so autofill and unusual focus handling are still caught.
+  const onFirstTouch = (e: React.SyntheticEvent<HTMLFormElement>) => {
+    if (started.current) return;
+    started.current = true;
+    const field = (e.target as HTMLElement).getAttribute("name") || "service";
+    track("lead_form_start", { first_field: field });
   };
 
   return (
@@ -124,7 +167,17 @@ export default function Contact() {
                 </div>
               ) : (
                 <form
-                  onSubmit={handleSubmit(onSubmit)}
+                  onSubmit={(e) => {
+                    // Every press of the button, valid or not; errors and the lead follow.
+                    attempts.current += 1;
+                    track("lead_form_submit", {
+                      service: selectedService ?? "none",
+                      submit_attempts: attempts.current,
+                    });
+                    return handleSubmit(onSubmit, onInvalid)(e);
+                  }}
+                  onFocus={onFirstTouch}
+                  onInput={onFirstTouch}
                   noValidate
                   className="space-y-6"
                 >
@@ -157,9 +210,11 @@ export default function Contact() {
                         <button
                           key={opt.value}
                           type="button"
-                          onClick={() =>
-                            setValue("service", selectedService === opt.value ? undefined : opt.value, { shouldValidate: true })
-                          }
+                          onClick={() => {
+                            const next = selectedService === opt.value ? undefined : opt.value;
+                            setValue("service", next, { shouldValidate: true });
+                            if (next) track("lead_form_service_select", { service: next });
+                          }}
                           className={cn(
                             "px-3 py-2.5 text-xs font-semibold rounded transition-colors border-b-2 text-center",
                             selectedService === opt.value

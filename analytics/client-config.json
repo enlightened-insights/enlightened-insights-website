@@ -1,0 +1,23 @@
+{
+  "client": "Enlightened Insights",
+  "site": "https://enlightenedinsights.org",
+  "contract_version": "1.1.0",
+  "gtm": { "container_public_id": "GTM-PPNFLGWD", "account_id": "6291668021", "container_id": "218121167" },
+  "ga4": { "property_id": "486266314", "measurement_id": "G-EJX3NVXE0J", "timezone": "America/Toronto", "currency": "CAD" },
+  "bigquery": {
+    "project": "enlightened-insights-website",
+    "dataset": "analytics_486266314",
+    "location": "northamerica-northeast2",
+    "export_start": "2026-10-18",
+    "export_type": "daily plus streaming (intraday)",
+    "max_bytes_billed": 100000000
+  },
+  "auth": {
+    "method": "gcloud user sign-in",
+    "principal": "the EI Google account (see gcloud configuration ei-website)",
+    "gcloud_configuration": "ei-website",
+    "authorized": ["read GA4 via Data API", "list BigQuery datasets", "run BigQuery queries"],
+    "not_authorized": ["dataset writes (no tables or views are created)", "GTM publish", "GA4 admin changes"]
+  },
+  "completeness": "Daily tables can change for up to three days after the event date (Google's export documentation). Treat the last three days as provisional."
+}

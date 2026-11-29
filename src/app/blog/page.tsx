@@ -49,10 +49,13 @@ export default function BlogIndexPage() {
           <p className="text-on-surface/60">No posts yet — check back soon.</p>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post) => (
+            {posts.map((post, i) => (
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
+                data-track="internal_link_click"
+                data-track-link-placement="blog_index_card"
+                data-track-list-position={i + 1}
                 className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
               >
                 <Card
